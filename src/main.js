@@ -335,9 +335,14 @@ async function resolveMatches() {
     for (const key of matches) {
       const [r, c] = key.split(",").map(Number);
       const cell = getCell(r, c);
-      if (cell) cell.classList.add("matched");
+      if (cell) {
+        // Убираем анимацию падения, иначе она перебивает pop
+        cell.classList.remove("falling");
+        cell.style.animationDelay = "";
+        cell.classList.add("matched");
+      }
     }
-    await sleep(400);
+    await sleep(450);
 
     // Начисляем очки
     score += matches.size * 10;
@@ -373,7 +378,9 @@ async function resolveMatches() {
       }
     }
 
-    await sleep(350);
+    // Ждём окончания падения, чтобы каскад
+    // начинал исчезать уже после приземления камней
+    await sleep(500);
 
     matches = findMatches();
   }
